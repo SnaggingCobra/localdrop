@@ -39,7 +39,7 @@ export const getSessionHandler = (_req: Request, res: Response ) => {
 };
 
 
-export const endSessinHandler = (_req: Request, res: Response) => {
+export const endSessionHandler = (_req: Request, res: Response) => {
     const ended = endSession();
 
     if (!ended) {
