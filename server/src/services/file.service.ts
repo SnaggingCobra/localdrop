@@ -1,3 +1,4 @@
+
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -8,36 +9,32 @@ if (!fs.existsSync(uploadDir)) {
 }
 
 export interface StoredFile {
-    id: string;
-    originalName: string;
-    fileName: string;
-    filePath: string;
-    size: number;
-    uploadedAt: Date;
-
+  id: string;
+  sessionId: string;
+  originalName: string;
+  fileName: string;
+  filePath: string;
+  size: number;
+  uploadedAt: Date;
 }
 
 const storedFiles: StoredFile[] = [];
 
-export const getUploadDirectory = (): string => {
-    return uploadDir;
+export const getUploadDirectory = (): string => uploadDir;
 
-};
+export const getStoredFiles = (): StoredFile[] => storedFiles;
 
-export const getStoredFiles = (): StoredFile[] => {
-    return storedFiles;
-
+export const getFilesBySessionId = (sessionId: string): StoredFile[] => {
+  return storedFiles.filter((file) => file.sessionId === sessionId);
 };
 
 export const saveFile = (file: StoredFile): StoredFile => {
-    storedFiles.push(file);
-    return file;
-
+  storedFiles.push(file);
+  return file;
 };
 
 export const getFileById = (id: string): StoredFile | undefined => {
-    return storedFiles.find((file) => file.id === id);
-    
+  return storedFiles.find((file) => file.id === id);
 };
 
 export const deleteFile = (id: string): boolean => {
@@ -54,6 +51,13 @@ export const deleteFile = (id: string): boolean => {
   }
 
   storedFiles.splice(index, 1);
-
   return true;
+};
+
+export const deleteFilesBySessionId = (sessionId: string): void => {
+  const sessionFiles = getFilesBySessionId(sessionId);
+
+  for (const file of sessionFiles) {
+    deleteFile(file.id);
+  }
 };

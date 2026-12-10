@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { deleteFilesBySessionId } from "../services/file.service.js";
 
 import {
     createSession,
@@ -39,10 +40,11 @@ export const getSessionHandler = (_req: Request, res: Response ) => {
 };
 
 
-export const endSessionHandler = (_req: Request, res: Response) => {
-    const ended = endSession();
 
-    if (!ended) {
+export const endSessionHandler = (_req: Request, res: Response) => {
+  const session = getSession();
+
+  if (!session) {
     res.status(404).json({
       success: false,
       message: 'No active sharing session to end',
@@ -50,9 +52,13 @@ export const endSessionHandler = (_req: Request, res: Response) => {
     return;
   }
 
+  deleteFilesBySessionId(session.id);
+  endSession();
+
   res.status(200).json({
     success: true,
-    message: 'Sharing session ended successfully',
+    message: 'Sharing session ended and its files deleted successfully',
   });
 };
+
 

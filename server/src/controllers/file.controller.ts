@@ -2,6 +2,7 @@
 import type { Request, Response } from 'express';
 import crypto from 'node:crypto';
 import path from 'node:path';
+import { getSession } from '../services/session.service.js';
 
 import {
   saveFile,
@@ -9,6 +10,15 @@ import {
 } from '../services/file.service.js';
 
 export const uploadFileHandler = (req: Request, res: Response) => {
+  const session = getSession();
+  if (!session) {
+    res.status(403).json({
+      success: false,
+      message: 'No active sharing session',
+    });
+    return;
+  }
+
   if (!req.file) {
     res.status(400).json({
       success: false,
@@ -24,6 +34,7 @@ export const uploadFileHandler = (req: Request, res: Response) => {
     filePath: req.file.path,
     size: req.file.size,
     uploadedAt: new Date(),
+    sessionId: session.id,
   };
 
   saveFile(file);
