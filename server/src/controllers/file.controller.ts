@@ -1,17 +1,23 @@
+
 import type { Request, Response } from 'express';
 import crypto from 'node:crypto';
-import { saveFile } from '../services/file.service.js';
+import path from 'node:path';
+
+import {
+  saveFile,
+  getFileById,
+} from '../services/file.service.js';
 
 export const uploadFileHandler = (req: Request, res: Response) => {
-    if (!req.file) {
-        res.status(400).json({
-            success: false,
-            message: 'No file uploaded',
-        });
+  if (!req.file) {
+    res.status(400).json({
+      success: false,
+      message: 'No file uploaded',
+    });
+    return;
+  }
 
-        return;
-    }
-    const file = {
+  const file = {
     id: crypto.randomUUID(),
     originalName: req.file.originalname,
     fileName: req.file.filename,
@@ -21,7 +27,6 @@ export const uploadFileHandler = (req: Request, res: Response) => {
   };
 
   saveFile(file);
-
 
   res.status(201).json({
     success: true,
@@ -33,4 +38,31 @@ export const uploadFileHandler = (req: Request, res: Response) => {
       uploadedAt: file.uploadedAt,
     },
   });
+};
+
+export const downloadFileHandler = (req: Request, res: Response) => {
+ const id = req.params.id;
+
+if (typeof id !== 'string') {
+  res.status(400).json({
+    success: false,
+    message: 'Invalid file ID',
+  });
+  return;
+}
+
+const file = getFileById(id);
+
+  if (!file) {
+    res.status(404).json({
+      success: false,
+      message: 'File not found',
+    });
+    return;
+  }
+
+  res.download(
+    file.filePath,
+    path.basename(file.originalName)
+  );
 };
