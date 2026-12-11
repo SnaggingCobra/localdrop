@@ -1,42 +1,77 @@
 import { useEffect, useState } from "react";
+import './App.css';
+interface Session {
+  id: string;
+  code: string;
+  createdAt: string;
+
+}
+
+interface SharedFile {
+  id: string;
+  originalName: string;
+  createdAt: string;
+
+}
 interface HealthResponse {
   success: boolean;
   message: string;
   timestamp: string;
 }
-
 function App() {
-  const [status, setStatus] = useState('Connecting...');
-  const [connected, setConnected] = useState(false);
+  function App() {
+  const [session, setSession] = useState<Session | null>(null);
+  const [files, setFiles] = useState<SharedFile[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
+
+  const refreshFiles = async () => {
+    const response = await fetch('/api/files');
+
+    if (!response.ok) {
+      throw new Error('Could not load shared files');
+    }
+
+    const data = await response.json();
+    setFiles(data.files);
+  };
+
+  const refreshSession = async () => {
+    const response = await fetch('/api/session');
+
+    if (response.status === 401) {
+      setSession(null);
+      setFiles([]);
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error('Could not load session');
+    }
+
+    const data = await response.json();
+    setSession(data.session);
+    await refreshFiles();
+  };
 
   useEffect(() => {
-    fetch('/api/health')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Server request failed');
-        }
-
-        return response.json() as Promise<HealthResponse>;
-      })
-      .then((data) => {
-        setStatus(data.message);
-        setConnected(data.success);
-      })
-      .catch(() => {
-        setStatus('Unable to connect to LocalDrop server');
-        setConnected(false);
-      });
+    refreshSession()
+      .catch(() => setMessage('Unable to connect to LocalDrop server'))
+      .finally(() => setLoading(false));
   }, []);
+
+  const createSession = async () => {
+    setBusy(true);
+    setMessage('');
   
-  return (
-    <main style={{ padding: '40px', fontFamily: 'sans-serif' }}>
-    <h1>LocalDrop</h1>
-    <p> Share Files</p>
-    <h2> Backend Connection Status</h2>
-    <p>Status: {connected ? 'Connected' : status}</p>
-    <p>{status} </p>
-  </main>
-);
-}
+    try {
+      const response = await fetch('/api/session', {
+        method: POST,
+
+      })
+    }
+  }
+}}
 
 export default App;
