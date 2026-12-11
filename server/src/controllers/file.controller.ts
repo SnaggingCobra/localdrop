@@ -7,8 +7,34 @@ import { getSession } from '../services/session.service.js';
 import {
   saveFile,
   getFileById,
+  getFilesBySessionId,
 } from '../services/file.service.js';
 
+
+export const getFileHandler = (req: Request, res:Response ) => {
+const  session = getSession();
+  if (!session) {
+    res.status(403).json({
+      success: false,
+      message: 'No active sharing session',
+
+    });
+    return;
+  }
+
+  const files = getFilesBySessionId(session.id);
+
+  res.status(200).json({
+    success: true,
+    files: files.map((file) => ({
+      id: file.id,
+      originalName: file.originalName,
+      size: file.size,
+      uploadedAt: file.uploadedAt,
+    })),
+  });
+
+};
 export const uploadFileHandler = (req: Request, res: Response) => {
   const session = getSession();
   if (!session) {
@@ -51,23 +77,34 @@ export const uploadFileHandler = (req: Request, res: Response) => {
   });
 };
 
+
 export const downloadFileHandler = (req: Request, res: Response) => {
- const id = req.params.id;
+  const session = getSession();
 
-if (typeof id !== 'string') {
-  res.status(400).json({
-    success: false,
-    message: 'Invalid file ID',
-  });
-  return;
-}
+  if (!session) {
+    res.status(403).json({
+      success: false,
+      message: 'No active sharing session',
+    });
+    return;
+  }
 
-const file = getFileById(id);
+  const id = req.params.id;
 
-  if (!file) {
+  if (typeof id !== 'string') {
+    res.status(400).json({
+      success: false,
+      message: 'Invalid file ID',
+    });
+    return;   
+  }
+
+  const file = getFileById(id);
+
+  if (!file || file.sessionId !== session.id) {
     res.status(404).json({
       success: false,
-      message: 'File not found',
+      message: 'File not found in the active session',
     });
     return;
   }
