@@ -4,6 +4,7 @@ import { deleteFilesBySessionId } from "../services/file.service.js";
 import {
     createSession,
     getSession,
+    getSessionByCode,
     endSession,
 } from '../services/session.service.js';
 
@@ -62,3 +63,32 @@ export const endSessionHandler = (_req: Request, res: Response) => {
 };
 
 
+export const joinSessionHandler = (req: Request, res: Response) => {
+    const { code } = req.body;
+
+    if (!code || typeof code !== 'string') {
+        res.status(400).json({
+            success: false,
+            message: 'A valid sharing code is required',
+
+        });
+        return;
+
+    }
+
+    const session = getSessionByCode(code);
+    if (!session) {
+        res.status(404).json({
+            success: false,
+            message: 'Invalid or Expired sharing Code',
+
+        });
+        return;
+    }
+
+    res.status(200).json({
+        success: true,
+        message: 'Joined Sharing session ',
+        session,
+    });
+};

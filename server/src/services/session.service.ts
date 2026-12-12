@@ -40,5 +40,12 @@ export const endSession = (): boolean => {
 
 };
 
+export const getSessionByCode = (code: string): SharingSession | null => {
+    if(!activeSession) return null;
+    const normalizedCode = code.trim().toUpperCase();
+    return activeSession.code === normalizedCode ? activeSession : null;
+
+};
+
 
 
