@@ -23,7 +23,7 @@ export const getSessionHandler = (_req: Request, res: Response ) => {
     if (!session) {
         res.status(401).json({
             success: false,
-            message: 'No active shairng session',
+            message: 'No active sharing session',
 
         });
         return;
