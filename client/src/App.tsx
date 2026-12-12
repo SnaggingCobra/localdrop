@@ -24,6 +24,7 @@ interface ApiResponse {
 function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [files, setFiles] = useState<SharedFile[]>([]);
+  const [joinCode, setJoinCode] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -106,6 +107,53 @@ function App() {
     }
   };
 
+  const joinSession = async () => {
+    if (joinCode.trim().length !== 6) {
+      setMessage('Enter your six character sharing code');
+      return;
+
+    }
+
+    setBusy(true);
+    setMessage('');
+
+    try{
+      const response = await fetch('/api/session/join', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+
+        },
+        body: JSON.stringify({ code: joinCode.trim() }),
+
+      });
+
+      const data = await readResponse(response);
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Could not join session');
+
+      }
+
+      if (!data.session) {
+        throw new Error('The server did not return a sharing session');
+
+      }
+
+      setSession(data.session);
+      await refreshFiles();
+      setJoinCode('');
+      setMessage('Joined sharing session succesfully');
+    
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'Could not join session');
+
+
+    } finally {
+      setBusy(false);
+    } 
+  };
+
   const uploadFiles = async (selectedFiles: FileList | null) => {
     if (!selectedFiles?.length || !session) return;
 
@@ -113,7 +161,7 @@ function App() {
     setMessage('');
 
     try {
-      for (const file of Array.from(selectedFiles)) {
+      for (const file of Array.from(selectedFiles)) { 
         const formData = new FormData();
         formData.append('file', file);
 
@@ -229,6 +277,36 @@ function App() {
           <button className="primary-button" onClick={() => void createSession()} disabled={busy}>
             {busy ? 'Creating...' : 'Create sharing session'}
           </button>
+          <div className='join-divider'>
+            <span>OR</span>
+          </div>
+
+          <h3>Join An Session</h3>
+          <p>Enter the six character code</p>
+          <form className='join-form'
+          onSubmit={(event) => {
+            event.preventDefault();
+            void joinSession();
+            
+          }}
+          >
+            <input type='text'
+            placeholder='Enter Sharing Code'
+            maxLength={6}
+            value={joinCode}
+            onChange={(event) => 
+              setJoinCode(event.target.value.toUpperCase())
+            }
+            disabled={busy}
+            />
+            <button className='primary-button'
+            type='submit'
+            disabled={busy || joinCode.trim().length !== 6}
+            >
+              {busy ? 'Joining...' : 'Join Session'}
+            </button>
+          </form>
+
         </section>
       ) : (
         <>

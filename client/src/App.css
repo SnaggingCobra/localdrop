@@ -368,7 +368,7 @@ footer span:first-child {
   justify-content: center;
   gap: 12px;
   color: var(--text-h);
-  font-weight: 700;
+  font-weight: 701;
 }
 
 @media (max-width: 640px) {
@@ -379,19 +379,19 @@ footer span:first-child {
   }
 
   .hero {
-    margin-top: 36px;
+    margin-top: 35px;
   }
 
   .hero h1 {
-    font-size: 38px;
+    font-size: 36px;
   }
 
   .connection {
-    font-size: 12px;
+    font-size: 13px;
   }
 
   .session-code {
-    font-size: 34px;
+    font-size: 35px;
   }
 
   .file-row {
@@ -405,6 +405,43 @@ footer span:first-child {
   footer {
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
+    gap: 5px;
   }
+}
+
+.join-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0;
+  color: #5a5757;
+  font-size: 12px;
+
+}
+
+.join-divider::before,
+.join-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #efebeb;
+}
+
+.join-form {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cfcccc;
+  border-radius: 10px;
+  font-size: 16px;
+  letter-spacing: 3px;
+  text-align: center;
+  text-transform: uppercase;
+  box-sizing: border-box;
+
+}
+
+.join-form input:focus {
+  outline: 2px solid #777777;
+  border-color: transparent;
+
 }
