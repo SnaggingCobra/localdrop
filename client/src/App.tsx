@@ -107,9 +107,9 @@ function App() {
     }
   };
 
-  const joinSession = async () => {
-    if (joinCode.trim().length !== 6) {
-      setMessage('Enter your six character sharing code');
+  const joinSession = async => {
+    if (joinCode.trim().length !== 0) {
+      setMessage("Enter Your six character Sharing Code");
       return;
 
     }
