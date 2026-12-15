@@ -235,7 +235,8 @@ button:disabled {
   background: var(--social-bg);
 }
 
-.dropzone:hover {
+.dropzone:hover,
+.dropzone.dragging {
   border-color: #6d5ce7;
   background: var(--accent-bg);
 }

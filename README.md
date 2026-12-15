@@ -1,17 +1,18 @@
 # LocalDrop
 
-LocalDrop lets you send files between devices on the same Wi-Fi or local
-network.
+LocalDrop lets you send files between devices on the same Wi-Fi or local network. You create a session, share a short 6-character code, and the other device can download the files right away.
+
+**Live demo:** https://localdrop-cyan.vercel.app/
 
 ## What You Need
 
 - Node.js 20 or newer
 - npm
-- Two devices on the same network
+- Two devices on the same Wi-Fi or local network
 
-## Setup
+## Getting Started
 
-Open a terminal in the project folder and run:
+1. Install the dependencies:
 
 ```bash
 npm install
@@ -19,40 +20,45 @@ npm --prefix client install
 npm --prefix server install
 ```
 
-Then start LocalDrop:
+2. Start the app:
 
 ```bash
 npm run dev
 ```
 
-Open this address in your browser:
+3. Open it in your browser:
 
 ```text
 http://localhost:3000
 ```
+4. or use 
+'''https://localdrop-cyan.vercel.app/'''
 
-## Send Files
+## How to Use It
 
-1. Click **Create sharing session**.
-2. Copy the six-character code.
-3. Send the code to the receiving device.
-4. Choose files or drag them into the upload area.
+### Sending files
 
-The maximum file size is 100 MB.
+1. Click Create sharing session.
+2. Copy the 6-character code.
+3. Share that code with the other device.
+4. Drag and drop your files, or pick them from your device.
 
-## Receive Files
+Each file can be up to 100 MB.
 
-1. Open LocalDrop on the receiving device.
-2. Enter the six-character code.
+### Receiving files
+
+1. Open LocalDrop on the other device.
+2. Type in the 6-character code.
 3. Click **Join Session**.
-4. Click **Download** when a file appears.
+4. Click **Download** next to any file.
 
-## Use It on Another Device
+### Opening it on another device
 
-On the computer running LocalDrop, find its local IP address. Then open this
-address on the other device:
+To open LocalDrop from a phone or another computer, find the local IP address of the computer running the server, then visit:
+'''https://localdrop-cyan.vercel.app/'''
+or
 
-```text
+```
 http://YOUR-IP-ADDRESS:3000
 ```
 
@@ -62,55 +68,33 @@ For example:
 http://192.168.1.20:3000
 ```
 
-Both devices must be on the same network.
+Make sure both devices are on the same network.
 
-## Stop a Session
+### Ending a session
 
-The sender can click End sharing session. This deletes all uploaded files
-and closes the session.
+Click **End sharing session** when you are done. This closes the session and deletes all uploaded files from the server.
 
-## Common Commands
+## Useful Commands
 
 ```bash
-npm run dev             # Start LocalDrop
-npm run build           # Build the project
-npm --prefix client run lint
-npm --prefix server run typecheck
+npm run dev                   # Run client and server together
+npm run build                 # Build the project
+npm --prefix client run lint  # Run frontend linter
+npm --prefix server run typecheck # Check backend TypeScript types
 ```
 
-## Deploy
+## Challenges I Faced
 
-### Backend on Render
+- **Connecting the frontend and backend:** Getting the React app to talk to the Express server properly—especially handling CORS and making sure it worked both locally and after deploying to Vercel and Render.
+- **File uploads and downloads:** Dealing with `FormData`, file size limits, and streaming files back to the receiver without breaking filenames or corrupting the download.
+- **Session handling:** Keeping track of who is the sender and who is the receiver using a 6-character code and tokens, and making sure the receiver's file list updates automatically.
 
-1. Push the project to GitHub.
-2. Create a new **Web Service** on Render.
-3. Choose this repository. Render will use `render.yaml`.
-4. Set `CLIENT_URL` to your Vercel website address, for example:
+## AI Usage
 
-   ```text
-   https://your-localdrop.vercel.app
-   ```
+I used AI in several parts of this project—mainly for the backend, connecting the frontend to the backend, and writing some of the trickier code that I didn't fully understand at the time. I used it to help debug issues, structure the API, and get things working faster.
 
-5. Copy the Render service URL after deployment.
+## Good to Know
 
-### Frontend on Vercel
-
-1. Import the repository into Vercel.
-2. Set the project root to `client`.
-3. Add this environment variable:
-
-   ```text
-   VITE_API_URL=https://your-localdrop-api.onrender.com
-   ```
-
-4. Deploy the frontend.
-
-The frontend uses the local API automatically when `VITE_API_URL` is not set,
-so local development continues to work without an environment file.
-
-## Important Notes
-
-- LocalDrop uses your local network, not the internet.
-- Files are stored temporarily on the server computer.
-- Restarting the server ends active sessions.
-- Use LocalDrop only on a trusted network.
+- Files are stored temporarily on the computer running the server.
+- Restarting the server clears all active sessions.
+- Only use LocalDrop on networks you trust.

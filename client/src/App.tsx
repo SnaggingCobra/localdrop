@@ -49,6 +49,8 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
   const clearSession = () => {
     sessionStorage.removeItem('localdrop_token');
@@ -158,7 +160,7 @@ function App() {
       setSession(data.session);
       setRole('sender');
       setFiles([]);
-      setMessage('Sharing session is ready. You are the Sender.');
+      setMessage('');
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : 'Could not create session'
@@ -198,7 +200,7 @@ function App() {
       setRole('receiver');
       setFiles([]);
       setJoinCode('');
-      setMessage('Joined successfully. You are the Receiver.');
+      setMessage('');
 
       await refreshFiles(data.token);
     } catch (error) {
@@ -236,7 +238,7 @@ function App() {
         }
       }
 
-      setMessage('Files uploaded successfully. Receivers can now see them.');
+      setMessage('Files uploaded. Ready to download on the other device.');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Upload failed');
     } finally {
@@ -281,9 +283,10 @@ function App() {
 
     try {
       await navigator.clipboard.writeText(session.code);
-      setMessage('Sharing code copied.');
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      setMessage('Could not copy the sharing code.');
+      setMessage('Could not copy the code.');
     }
   };
 
@@ -342,22 +345,18 @@ function App() {
     <main className="app-shell">
       <header className="topbar">
         <a className="brand" href="/" aria-label="LocalDrop home">
-          <span className="brand-mark">L</span>
           <span>LocalDrop</span>
         </a>
         <span className="connection">
-          <span className="status-dot" />
           Local network
         </span>
       </header>
 
       <section className="hero">
-        <span className="eyebrow">File sharing</span>
         <h1>
-          Share files. <br />
-          <span>Keep them private.</span>
+          Drop files to nearby devices.
         </h1>
-        <p>Fast, simple file sharing over your local network.</p>
+        <p>No accounts, no cloud. Just share a 6-character code.</p>
       </section>
 
       {message && (
@@ -369,23 +368,23 @@ function App() {
       {!session ? (
         <section className="session-card start-card">
           <div className="card-icon" aria-hidden="true">↗</div>
-          <h2>Start sharing</h2>
-          <p>Create a private sharing session to begin.</p>
+          <h2>Send files</h2>
+          <p>Start a session to get a sharing code.</p>
 
           <button
             className="primary-button"
             onClick={() => void createSession()}
             disabled={busy}
           >
-            {busy ? 'Creating...' : 'Create sharing session'}
+            {busy ? 'Creating...' : 'Start a session'}
           </button>
 
           <div className="join-divider">
             <span>OR</span>
           </div>
 
-          <h3>Join a session</h3>
-          <p>Enter the six-character code.</p>
+          <h3>Have a code?</h3>
+          <p>Enter the 6-character code from the sender.</p>
 
           <form
             className="join-form"
@@ -396,7 +395,7 @@ function App() {
           >
             <input
               type="text"
-              placeholder="Enter sharing code"
+              placeholder="e.g. A1B2C3"
               maxLength={6}
               value={joinCode}
               onChange={(event) =>
@@ -410,7 +409,7 @@ function App() {
               type="submit"
               disabled={busy || joinCode.trim().length !== 6}
             >
-              {busy ? 'Joining...' : 'Join Session'}
+              {busy ? 'Joining...' : 'Join'}
             </button>
           </form>
         </section>
@@ -419,11 +418,10 @@ function App() {
           <section className="session-card active-card">
             <div className="session-heading">
               <div>
-                <span className="eyebrow">Your session</span>
                 <h2>
                   {role === 'sender'
-                    ? 'You are the Sender'
-                    : 'You are the Receiver'}
+                    ? 'Sending files'
+                    : 'Receiving files'}
                 </h2>
               </div>
               <span className="active-pill">Active</span>
@@ -431,22 +429,22 @@ function App() {
 
             {role === 'sender' ? (
               <>
-                <p className="code-label">Sharing code</p>
+                <p className="code-label">Your code</p>
                 <div className="session-code">{session.code}</div>
                 <p className="session-hint">
-                  Share this code with people who should receive your files.
+                  Share this code with whoever is receiving.
                 </p>
                 <button
                   className="secondary-button"
                   onClick={() => void copySharingCode()}
                 >
-                  Copy sharing code
+                  {copied ? 'Copied!' : 'Copy code'}
                 </button>
               </>
             ) : (
               <p className="session-hint">
-                Connected as a Receiver. Files sent by the Sender will appear
-                below automatically.
+                Waiting for files. Anything the sender uploads will show up
+                here automatically.
               </p>
             )}
           </section>
@@ -455,16 +453,21 @@ function App() {
             <section className="upload-section">
               <div className="section-heading">
                 <div>
-                  <span className="eyebrow">File transfer</span>
-                  <h2>Send your files</h2>
+                  <h2>Upload files</h2>
                 </div>
               </div>
 
               <label
-                className={`dropzone${busy ? ' busy' : ''}`}
+                className={`dropzone${busy ? ' busy' : ''}${dragging ? ' dragging' : ''}`}
+                onDragEnter={(event) => {
+                  event.preventDefault();
+                  if (!busy) setDragging(true);
+                }}
                 onDragOver={(event) => event.preventDefault()}
+                onDragLeave={() => setDragging(false)}
                 onDrop={(event) => {
                   event.preventDefault();
+                  setDragging(false);
                   if (!busy) {
                     void uploadFiles(event.dataTransfer.files);
                   }
@@ -472,9 +475,9 @@ function App() {
               >
                 <span className="upload-icon" aria-hidden="true">↑</span>
                 <strong>
-                  {busy ? 'Uploading...' : 'Choose files to upload'}
+                  {busy ? 'Uploading...' : 'Drop files here, or click to browse'}
                 </strong>
-                <span>or drag and drop here</span>
+                <span>Up to 100 MB per file</span>
                 <input
                   type="file"
                   multiple
@@ -492,8 +495,7 @@ function App() {
             <section className="files-section">
               <div className="section-heading">
                 <div>
-                  <span className="eyebrow">Incoming transfer</span>
-                  <h2>Received files</h2>
+                  <h2>Files</h2>
                 </div>
                 <span className="file-count">
                   {files.length} {files.length === 1 ? 'file' : 'files'}
@@ -502,7 +504,7 @@ function App() {
 
               {files.length === 0 ? (
                 <p className="empty-state">
-                  Waiting for the Sender to upload files...
+                  Nothing here yet. Waiting for the sender...
                 </p>
               ) : (
 
