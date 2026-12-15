@@ -5,6 +5,7 @@ dist-ssr/
 *.log
 .env
 .env.*
+!.env.example
 .DS_Store
 storage/*
 !storage/.gitkeep

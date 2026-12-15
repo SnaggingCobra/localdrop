@@ -66,7 +66,7 @@ Both devices must be on the same network.
 
 ## Stop a Session
 
-The sender can click **End sharing session**. This deletes all uploaded files
+The sender can click End sharing session. This deletes all uploaded files
 and closes the session.
 
 ## Common Commands
@@ -77,6 +77,36 @@ npm run build           # Build the project
 npm --prefix client run lint
 npm --prefix server run typecheck
 ```
+
+## Deploy
+
+### Backend on Render
+
+1. Push the project to GitHub.
+2. Create a new **Web Service** on Render.
+3. Choose this repository. Render will use `render.yaml`.
+4. Set `CLIENT_URL` to your Vercel website address, for example:
+
+   ```text
+   https://your-localdrop.vercel.app
+   ```
+
+5. Copy the Render service URL after deployment.
+
+### Frontend on Vercel
+
+1. Import the repository into Vercel.
+2. Set the project root to `client`.
+3. Add this environment variable:
+
+   ```text
+   VITE_API_URL=https://your-localdrop-api.onrender.com
+   ```
+
+4. Deploy the frontend.
+
+The frontend uses the local API automatically when `VITE_API_URL` is not set,
+so local development continues to work without an environment file.
 
 ## Important Notes
 

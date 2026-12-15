@@ -37,6 +37,9 @@ const authHeaders = (accessToken: string) => ({
   Authorization: `Bearer ${accessToken}`,
 });
 
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+const apiUrl = (path: string) => `${API_URL}${path}`;
+
 function App() {
   const [session, setSession] = useState<Session | null>(null);
   const [files, setFiles] = useState<SharedFile[]>([]);
@@ -56,7 +59,7 @@ function App() {
   };
 
   const refreshFiles = useCallback(async (accessToken: string) => {
-    const response = await fetch('/api/files', {
+    const response = await fetch(apiUrl('/api/files'), {
       headers: authHeaders(accessToken),
     });
 
@@ -80,7 +83,7 @@ function App() {
       }
 
       try {
-        const response = await fetch('/api/session', {
+        const response = await fetch(apiUrl('/api/session'), {
           headers: authHeaders(savedToken),
         });
 
@@ -140,7 +143,7 @@ function App() {
     setMessage('');
 
     try {
-      const response = await fetch('/api/session', {
+      const response = await fetch(apiUrl('/api/session'), {
         method: 'POST',
       });
 
@@ -175,7 +178,7 @@ function App() {
     setMessage('');
 
     try {
-      const response = await fetch('/api/session/join', {
+      const response = await fetch(apiUrl('/api/session/join'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -220,7 +223,7 @@ function App() {
         const formData = new FormData();
         formData.append('file', file);
 
-        const response = await fetch('/api/files/upload', {
+        const response = await fetch(apiUrl('/api/files/upload'), {
           method: 'POST',
           headers: authHeaders(token),
           body: formData,
@@ -246,7 +249,7 @@ function App() {
 
     try {
       const response = await fetch(
-        `/api/files/${encodeURIComponent(file.id)}/download`,
+        apiUrl(`/api/files/${encodeURIComponent(file.id)}/download`),
         {
           headers: authHeaders(token),
         }
@@ -295,7 +298,7 @@ function App() {
     setMessage('');
 
     try {
-      const response = await fetch('/api/session', {
+      const response = await fetch(apiUrl('/api/session'), {
         method: 'DELETE',
         headers: authHeaders(token),
       });

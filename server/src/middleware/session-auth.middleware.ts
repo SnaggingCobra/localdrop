@@ -1,8 +1,9 @@
+
 import type { Request, Response, NextFunction } from 'express';
 import { getSessionAccess } from '../services/session.service.js';
 
 export const authenticateSession = (
- req: Request,
+  req: Request,
   res: Response,
   next: NextFunction
 ) => {
@@ -22,7 +23,7 @@ export const authenticateSession = (
   if (!access) {
     res.status(401).json({
       success: false,
-      message: 'Invalid or Expired session token',
+      message: 'Invalid or expired session token',
     });
     return;
   }
@@ -41,16 +42,16 @@ export const requireSender = (
       success: false,
       message: 'Only the sender can upload files',
     });
-    return;   
-}
+    return;
+  }
+
   next();
 };
 
 export const requireReceiver = (
   _req: Request,
   res: Response,
-  next: NextFunction,
-
+  next: NextFunction
 ) => {
   if (res.locals.sessionAccess.role !== 'receiver') {
     res.status(403).json({
@@ -59,5 +60,6 @@ export const requireReceiver = (
     });
     return;
   }
+
   next();
 };
