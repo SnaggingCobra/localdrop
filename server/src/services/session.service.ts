@@ -3,13 +3,12 @@ export interface SharingSession {
     id: string;
     code: string;
     createdAt: string;
-
 }
 
-interface SharingSession {
+interface SessionRecord {
     session: SharingSession;
     senderToken: string;
-    recieverToken: Set<string>;
+    receiverTokens: Set<string>;
 }
 
 const sessions = new Map<string, SessionRecord>();
@@ -34,23 +33,24 @@ export const createSession = () => {
     });
 
     return { session, token };
+};
+
+export const joinSessionByCode = (code: string) => {
+    const normalizedCode = code.trim().toUpperCase();
+
+    const record = Array.from(sessions.values()).find(
+        (item) => item.session.code === normalizedCode
+    );
+
+    if (!record) return null;
+
+    const token = createToken();
+    record.receiverTokens.add(token);
+
+    return {
+        session: record.session,
+        token,
     };
-
-    export const joinSessionByCode = (code: string) => {
-        const normalizedCode = code.trim().toUpperCase();
-
-        const record = Array.from(sessions.values()).find(
-            (item) => item.session.code === normalizedCode );
-
-        if (!record) return null;
-
-        const token = createToken();
-  record.receiverTokens.add(token);
-
-  return {
-    session: record.session,
-    token,
-  };
 };
 
 export const getSessionAccess = (token: string) => {

@@ -1,7 +1,12 @@
-import { Router } from 'express';
-import { getSession } from '../services/session.service.js';
 
+import { Router } from 'express';
 import upload from '../middleware/upload.middleware.js';
+
+import {
+  authenticateSession,
+  requireSender,
+  requireReceiver,
+} from '../middleware/session-auth.middleware.js';
 
 import {
   uploadFileHandler,
@@ -11,24 +16,29 @@ import {
 
 const router = Router();
 
+// Only authenticated senders can upload
 router.post(
   '/upload',
-  (_req, res, next) => {
-    if (!getSession()) {
-      res.status(403).json({
-        success: false,
-        message: 'No active sharing session',
-      });
-      return;
-    }
-
-    next();
-  },
+  authenticateSession,
+  requireSender,
   upload.single('file'),
   uploadFileHandler
 );
-router.get('/', getFileHandler);
 
-router.get('/:id/download', downloadFileHandler);
+// Only authenticated receivers can view files
+router.get(
+  '/',
+  authenticateSession,
+  requireReceiver,
+  getFileHandler
+);
+
+// Only authenticated receivers can download files
+router.get(
+  '/:id/download',
+  authenticateSession,
+  requireReceiver,
+  downloadFileHandler
+);
 
 export default router;

@@ -20,7 +20,7 @@ export const authenticateSession = (
   const access = getSessionAccess(token);
 
   if (!access) {
-    res.status(401)json({
+    res.status(401).json({
       success: false,
       message: 'Invalid or Expired session token',
     });
@@ -40,8 +40,24 @@ export const requireSender = (
     res.status(403).json({
       success: false,
       message: 'Only the sender can upload files',
-    )};
+    });
     return;   
 }
+  next();
+};
+
+export const requireReceiver = (
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+
+) => {
+  if (res.locals.sessionAccess.role !== 'receiver') {
+    res.status(403).json({
+      success: false,
+      message: 'Only receivers can view or download files',
+    });
+    return;
+  }
   next();
 };

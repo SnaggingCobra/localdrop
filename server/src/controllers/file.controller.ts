@@ -2,7 +2,6 @@
 import type { Request, Response } from 'express';
 import crypto from 'node:crypto';
 import path from 'node:path';
-import { getSession } from '../services/session.service.js';
 
 import {
   saveFile,
@@ -10,18 +9,8 @@ import {
   getFilesBySessionId,
 } from '../services/file.service.js';
 
-
-export const getFileHandler = (req: Request, res:Response ) => {
-const  session = getSession();
-  if (!session) {
-    res.status(403).json({
-      success: false,
-      message: 'No active sharing session',
-
-    });
-    return;
-  }
-
+export const getFileHandler = (_req: Request, res: Response) => {
+  const session = res.locals.sessionAccess.session;
   const files = getFilesBySessionId(session.id);
 
   res.status(200).json({
@@ -33,17 +22,10 @@ const  session = getSession();
       uploadedAt: file.uploadedAt,
     })),
   });
-
 };
+
 export const uploadFileHandler = (req: Request, res: Response) => {
-  const session = getSession();
-  if (!session) {
-    res.status(403).json({
-      success: false,
-      message: 'No active sharing session',
-    });
-    return;
-  }
+  const session = res.locals.sessionAccess.session;
 
   if (!req.file) {
     res.status(400).json({
@@ -77,18 +59,8 @@ export const uploadFileHandler = (req: Request, res: Response) => {
   });
 };
 
-
 export const downloadFileHandler = (req: Request, res: Response) => {
-  const session = getSession();
-
-  if (!session) {
-    res.status(403).json({
-      success: false,
-      message: 'No active sharing session',
-    });
-    return;
-  }
-
+  const session = res.locals.sessionAccess.session;
   const id = req.params.id;
 
   if (typeof id !== 'string') {
@@ -96,7 +68,7 @@ export const downloadFileHandler = (req: Request, res: Response) => {
       success: false,
       message: 'Invalid file ID',
     });
-    return;   
+    return;
   }
 
   const file = getFileById(id);
@@ -104,7 +76,7 @@ export const downloadFileHandler = (req: Request, res: Response) => {
   if (!file || file.sessionId !== session.id) {
     res.status(404).json({
       success: false,
-      message: 'File not found in the active session',
+      message: 'File not found in this session',
     });
     return;
   }

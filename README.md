@@ -1,75 +1,86 @@
-# React + TypeScript + Vite
+# LocalDrop
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+LocalDrop lets you send files between devices on the same Wi-Fi or local
+network.
 
-Currently, two official plugins are available:
+## What You Need
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20 or newer
+- npm
+- Two devices on the same network
 
-## React Compiler
+## Setup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Open a terminal in the project folder and run:
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install
+npm --prefix client install
+npm --prefix server install
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Then start LocalDrop:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm run dev
 ```
+
+Open this address in your browser:
+
+```text
+http://localhost:3000
+```
+
+## Send Files
+
+1. Click **Create sharing session**.
+2. Copy the six-character code.
+3. Send the code to the receiving device.
+4. Choose files or drag them into the upload area.
+
+The maximum file size is 100 MB.
+
+## Receive Files
+
+1. Open LocalDrop on the receiving device.
+2. Enter the six-character code.
+3. Click **Join Session**.
+4. Click **Download** when a file appears.
+
+## Use It on Another Device
+
+On the computer running LocalDrop, find its local IP address. Then open this
+address on the other device:
+
+```text
+http://YOUR-IP-ADDRESS:3000
+```
+
+For example:
+
+```text
+http://192.168.1.20:3000
+```
+
+Both devices must be on the same network.
+
+## Stop a Session
+
+The sender can click **End sharing session**. This deletes all uploaded files
+and closes the session.
+
+## Common Commands
+
+```bash
+npm run dev             # Start LocalDrop
+npm run build           # Build the project
+npm --prefix client run lint
+npm --prefix server run typecheck
+```
+
+## Important Notes
+
+- LocalDrop uses your local network, not the internet.
+- Files are stored temporarily on the server computer.
+- Restarting the server ends active sessions.
+- Use LocalDrop only on a trusted network.
