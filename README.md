@@ -1,16 +1,17 @@
 # LocalDrop
 
-LocalDrop lets you send files between devices on the same Wi-Fi or local network. You create a session, share a short 6-character code, and the other device can download the files right away.
+LocalDrop is a simple file transfering system in your own network
+it lets you send files between devices on the same Wi-Fi or local network. You create a session, share a short 6-character code, and the other device can download the files right away.
 
-**Live demo:** https://localdrop-cyan.vercel.app/
+###Live demo: https://localdrop-cyan.vercel.app/
 
-## What You Need
+## What You Need to run this tool
 
 - Node.js 20 or newer
 - npm
 - Two devices on the same Wi-Fi or local network
 
-## Getting Started
+## How to use
 
 1. Install the dependencies:
 
@@ -31,12 +32,12 @@ npm run dev
 ```text
 http://localhost:3000
 ```
-4. or use 
-'''https://localdrop-cyan.vercel.app/'''
+4. or use
+https://localdrop-cyan.vercel.app/
 
-## How to Use It
+## How to use
 
-### Sending files
+ ###Send files
 
 1. Click Create sharing session.
 2. Copy the 6-character code.
@@ -55,7 +56,7 @@ Each file can be up to 100 MB.
 ### Opening it on another device
 
 To open LocalDrop from a phone or another computer, find the local IP address of the computer running the server, then visit:
-'''https://localdrop-cyan.vercel.app/'''
+https://localdrop-cyan.vercel.app/
 or
 
 ```
@@ -72,7 +73,7 @@ Make sure both devices are on the same network.
 
 ### Ending a session
 
-Click **End sharing session** when you are done. This closes the session and deletes all uploaded files from the server.
+Click End sharing session when you are done. This closes the session and deletes all uploaded files from the server.
 
 ## Useful Commands
 
@@ -84,16 +85,15 @@ npm --prefix server run typecheck # Check backend TypeScript types
 ```
 
 ## Challenges I Faced
-
-- **Connecting the frontend and backend:** Getting the React app to talk to the Express server properly—especially handling CORS and making sure it worked both locally and after deploying to Vercel and Render.
-- **File uploads and downloads:** Dealing with `FormData`, file size limits, and streaming files back to the receiver without breaking filenames or corrupting the download.
-- **Session handling:** Keeping track of who is the sender and who is the receiver using a 6-character code and tokens, and making sure the receiver's file list updates automatically.
+- Connecting the frontend and backend: Getting the React app to talk to the Express server properly—especially handling CORS and making sure it worked both locally and after deploying to Vercel and Render.
+- File uploads and downloads: Dealing with FormData, file size limits, and streaming files back to the receiver without breaking filenames or corrupting the download.
+- Session handling: Keeping track of who is the sender and who is the receiver using a 6-character code and tokens, and making sure the receiver's file list updates automatically.
 
 ## AI Usage
 
 I used AI in several parts of this project—mainly for the backend, connecting the frontend to the backend, and writing some of the trickier code that I didn't fully understand at the time. I used it to help debug issues, structure the API, and get things working faster.
 
-## Good to Know
+## Conclusion / Precaution
 
 - Files are stored temporarily on the computer running the server.
 - Restarting the server clears all active sessions.
