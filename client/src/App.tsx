@@ -335,7 +335,6 @@ function App() {
   if (loading) {
     return (
       <main className="loading">
-        <span className="loading-mark">L</span>
         Loading LocalDrop...
       </main>
     );
@@ -356,7 +355,7 @@ function App() {
         <h1>
           Drop files to nearby devices.
         </h1>
-        <p>No accounts, no cloud. Just share a 6-character code.</p>
+        <p>Share a 6-character code.</p>
       </section>
 
       {message && (
@@ -367,7 +366,6 @@ function App() {
 
       {!session ? (
         <section className="session-card start-card">
-          <div className="card-icon" aria-hidden="true">↗</div>
           <h2>Send files</h2>
           <p>Start a session to get a sharing code.</p>
 
@@ -473,7 +471,6 @@ function App() {
                   }
                 }}
               >
-                <span className="upload-icon" aria-hidden="true">↑</span>
                 <strong>
                   {busy ? 'Uploading...' : 'Drop files here, or click to browse'}
                 </strong>
@@ -511,7 +508,6 @@ function App() {
                 <div className="file-list">
                   {files.map((file) => (
                     <div className="file-row" key={file.id}>
-                      <div className="file-icon" aria-hidden="true">▤</div>
                       <div className="file-info">
                         <strong>{file.originalName}</strong>
                         <span>{formatBytes(file.size)}</span>
